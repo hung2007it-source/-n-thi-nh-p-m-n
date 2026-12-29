@@ -69,6 +69,8 @@ else if(exam){n='Thi thử';q=mix([...mix(EX.filter(isCalc)).slice(0,10),...mix(
 else if(key==='gen'){n='Tính toán số mới';q=gen()}
 else{n=sets[key].n;q=sets[key].q;a=S[key]=S[key]||{};keep=true}
 C={key,n,q,a,keep,exam,sub:false,list:q.map((_,j)=>j),end:Date.now()+75*60e3,sure:false};
+if(S.mq)C.list=mix(C.list);
+C.ord=q.map(y=>{const o=y.o.map((_,i)=>i);return S.mo?mix(o):o});
 C.i=Math.max(0,C.list.findIndex(j=>!(j in a)));if(exam)timer=setInterval(tick,1000);draw();scrollTo(0,0)}
 const left=()=>{const s=Math.max(0,Math.round((C.end-Date.now())/1000));return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 function tick(){if(Date.now()>=C.end)return submit();const e=document.getElementById('tm');if(e)e.textContent=left()}
@@ -82,7 +84,7 @@ const n=C.list.filter(y=>y in a).length,ok=C.list.filter(y=>a[y]===C.q[y].a).len
 const st=$('p',`Câu ${C.i+1}/${C.list.length} · `);
 if(hide){const t=$('b',left());t.id='tm';st.append(`Đã làm ${n} · Còn `,t)}else st.append(`Đúng ${ok} · Sai ${(C.sub?C.list.length:n)-ok} · Điểm ${(ok/C.list.length*10).toFixed(2)}/10`);
 app.replaceChildren($('button','Về trang chủ',null,home),$('h2',C.n),st,$('div',q.q,'q'));
-q.o.forEach((o,c)=>{const b=$('button','ABCD'[c]+'. '+o,'opt',()=>pick(c));
+C.ord[j].forEach((c,p)=>{const o=q.o[c],b=$('button','ABCD'[p]+'. '+o,'opt',()=>pick(c));
 if(done){b.disabled=true;if(c===q.a){b.className='opt ok';b.textContent+=' ✓'}else if(c===a[j]){b.className='opt no';b.textContent+=' ✗'}}else if(a[j]===c)b.className='opt sel';app.append(b)});
 if(done&&(q.e||q.t)){const e=$('div',null,'ex');if(q.e)e.append($('div',q.e));if(q.t)e.append($('p',q.t));app.append(e)}
 const row=$('div',null,'row');row.append($('button','Câu trước',null,()=>move(-1)),$('button','Câu sau','go',()=>move(1)));
@@ -97,6 +99,7 @@ if(i<D.th.length-1)row.append($('button','Phần tiếp theo',null,()=>read(i+1)
 clearInterval(timer);C=null;app.replaceChildren($('button','Về trang chủ',null,home),$('h2',t.n),body,row);scrollTo(0,0)}
 function home(){clearInterval(timer);C=null;const w=wrongQ().length;
 app.replaceChildren($('h1','Ôn thi LOG103'),$('p','Tiến độ và câu sai được lưu trên máy này.'));
+const tg=$('div',null,'row');[['mq','Đảo câu hỏi'],['mo','Đảo đáp án']].forEach(([k,t])=>tg.append($('button',t+(S[k]?': Bật':': Tắt'),S[k]?'go':'',()=>{S[k]=!S[k];save();home()})));app.append(tg);
 const group=(t,l)=>{app.append($('h2',t));l.forEach(([name,info,f])=>{const b=$('button',null,'set',f);b.append(name,$('span',info));app.append(b)})};
 const of=k=>{const q=sets[k].q,a=S[k]||{},ks=Object.keys(a),ok=ks.filter(j=>q[j]&&a[j]===q[j].a).length;return[sets[k].n,ks.length?`đúng ${ok}/${ks.length} · ${q.length} câu`:q.length+' câu',()=>start(k)]};
 group('Luyện nhanh',[['Ôn câu sai',w+' câu',()=>{if(w)start('wrong')}],['Thi thử 75 phút','40 câu',()=>start('exam')]]);
@@ -104,6 +107,6 @@ group('Ôn lý thuyết',D.th.map((t,i)=>[t.n,'đọc',()=>read(i)]));
 group('Ôn tính toán',[['Công thức, ví dụ và bẫy','9 dạng',()=>read(D.th.findIndex(t=>t.n.includes('tính toán')))],['Luyện số mới không giới hạn','9 dạng',()=>start('gen')],of('calc')]);
 group('Trắc nghiệm theo đề cương',[...D.dc.map((_,i)=>of('c'+i)),of('all'),of('tl')]);
 group('11 đề luyện tập',D.ex.map((_,i)=>of('e'+i)));scrollTo(0,0)}
-addEventListener('keydown',e=>{if(!C||e.ctrlKey||e.metaKey)return;const c='abcd'.indexOf(e.key.toLowerCase());if(c>=0)pick(c);if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)});
+addEventListener('keydown',e=>{if(!C||e.ctrlKey||e.metaKey)return;const c='abcd'.indexOf(e.key.toLowerCase());if(c>=0){const x=C.ord[C.list[C.i]][c];if(x!==undefined)pick(x)}if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)});
 home();
 </script></body></html>
