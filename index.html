@@ -13,7 +13,7 @@ button:focus-visible{outline:3px solid var(--acc)}
 .set{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;margin:6px 0}.set span{color:var(--mut);white-space:nowrap}
 .opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px}.opt.ok{background:var(--okb);border-color:var(--ok);font-weight:600}.opt.no{background:var(--nob);border-color:var(--no)}.opt:disabled{cursor:default}
 .q{font-size:18px;font-weight:600;margin:14px 0}.ex{border-left:4px solid var(--acc);padding:8px 12px;background:var(--card)}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.grid{display:flex;flex-wrap:wrap;gap:6px}.grid button{width:40px;padding:6px 0;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.grid{display:flex;flex-wrap:wrap;gap:6px;max-height:45vh;overflow:auto;padding:4px}.grid button{width:40px;padding:6px 0;font-size:13px}
 .grid .ok{background:var(--okb);border-color:var(--ok)}.grid .no{background:var(--nob);border-color:var(--no)}.grid .cur{outline:3px solid var(--acc)}
 .go{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
 .sel{border:2px solid var(--acc)}.note p{color:var(--ink);margin:6px 0}.note .l1{padding-left:14px;text-indent:-12px}.l1::before{content:'• '}.note .l2{padding-left:30px;text-indent:-12px}.l2::before{content:'◦ '}.tb{overflow-x:auto}table{border-collapse:collapse;font-size:14px;width:100%}td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}tr:first-child td{font-weight:700}
@@ -25,7 +25,7 @@ const add=(k,n,q,base)=>{sets[k]={n,q};if(base)q.forEach((x,j)=>{x.id=k+':'+j;BY
 D.dc.forEach((s,i)=>add('c'+i,s.n,s.q,1));add('tl','20 câu tự luyện trong đề cương',D.tl,1);
 D.ex.forEach((q,i)=>add('e'+i,'Đề luyện tập '+String(i+1).padStart(2,'0'),q,1));
 const EX=D.ex.flat(),isCalc=q=>q.t.includes('tính toán');
-add('all','Trộn toàn bộ đề cương',D.dc.flatMap(s=>s.q));add('calc','Câu tính toán trong 11 đề',EX.filter(isCalc));
+add('all','Trộn toàn bộ đề cương',D.dc.flatMap(s=>s.q));add('calc','Câu tính toán trong 11 đề',EX.filter(isCalc));add('total','Tổng ôn toàn bộ (đề cương + 11 đề)',[...sets.all.q,...D.tl,...EX]);
 let S={};try{S=JSON.parse(localStorage.getItem('log103'))||{}}catch(e){}
 if(!S.w){S.w={};for(const k in S)if(sets[k])for(const j in S[k]){const q=sets[k].q[j];if(q&&S[k][j]!==q.a)S.w[q.id]=1}}
 const save=()=>{try{localStorage.setItem('log103',JSON.stringify(S))}catch(e){}};
@@ -102,7 +102,7 @@ app.replaceChildren($('h1','Ôn thi LOG103'),$('p','Tiến độ và câu sai đ
 const tg=$('div',null,'row');[['mq','Đảo câu hỏi'],['mo','Đảo đáp án']].forEach(([k,t])=>tg.append($('button',t+(S[k]?': Bật':': Tắt'),S[k]?'go':'',()=>{S[k]=!S[k];save();home()})));app.append(tg);
 const group=(t,l)=>{app.append($('h2',t));l.forEach(([name,info,f])=>{const b=$('button',null,'set',f);b.append(name,$('span',info));app.append(b)})};
 const of=k=>{const q=sets[k].q,a=S[k]||{},ks=Object.keys(a),ok=ks.filter(j=>q[j]&&a[j]===q[j].a).length;return[sets[k].n,ks.length?`đúng ${ok}/${ks.length} · ${q.length} câu`:q.length+' câu',()=>start(k)]};
-group('Luyện nhanh',[['Ôn câu sai',w+' câu',()=>{if(w)start('wrong')}],['Thi thử 75 phút','40 câu',()=>start('exam')]]);
+group('Luyện nhanh',[of('total'),['Ôn câu sai',w+' câu',()=>{if(w)start('wrong')}],['Thi thử 75 phút','40 câu',()=>start('exam')]]);
 group('Ôn lý thuyết',D.th.map((t,i)=>[t.n,'đọc',()=>read(i)]));
 group('Ôn tính toán',[['Công thức, ví dụ và bẫy','9 dạng',()=>read(D.th.findIndex(t=>t.n.includes('tính toán')))],['Luyện số mới không giới hạn','9 dạng',()=>start('gen')],of('calc')]);
 group('Trắc nghiệm theo đề cương',[...D.dc.map((_,i)=>of('c'+i)),of('all'),of('tl')]);
